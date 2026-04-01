@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinControl Pro | Gestão Financeira</title>
+    
+    <!-- Fonte Google (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Ícones (Phosphor Icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            /* Paleta de Cores Profissional */
+            --primary: #4f46e5; /* Indigo */
+            --primary-hover: #4338ca;
+            --secondary: #64748b;
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            
+            --radius: 12px;
+            --sidebar-width: 260px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body { background-color: var(--bg-body); color: var(--text-main); height: 100vh; overflow: hidden; display: flex; }
+
+        /* --- Utilitários --- */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); }
+        .text-sm { font-size: 0.875rem; }
+        .font-bold { font-weight: 700; }
+
+        /* --- Login Screen --- */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            display: flex; justify-content: center; align-items: center; z-index: 1000;
+        }
+
+        .login-card {
+            background: white; padding: 2.5rem; border-radius: var(--radius);
+            width: 100%; max-width: 400px; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        .login-header { text-align: center; margin-bottom: 2rem; }
+        .login-header i { font-size: 3rem; color: var(--primary); margin-bottom: 1rem; }
+        
+        .input-group { margin-bottom: 1.25rem; }
+        .input-group label { display: block; margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 500; color: var(--text-main); }
+        .input-field {
+            width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border);
+            border-radius: 8px; font-size: 0.95rem; transition: all 0.2s;
+        }
+        .input-field:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+
+        .btn {
+            width: 100%; padding: 0.75rem; border: none; border-radius: 8px;
+            font-weight: 600; cursor: pointer; transition: all 0.2s;
+            display: flex; justify-content: center; align-items: center; gap: 0.5rem;
+        }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-danger { background-color: transparent; color: var(--danger); border: 1px solid var(--border); width: auto; padding: 0.5rem 1rem; font-size: 0.85rem; }
+        .btn-danger:hover { background-color: #fef2f2; }
+        .btn-icon { padding: 0.5rem; border-radius: 6px; background: #f1f5f9; color: var(--text-muted); }
+        .btn-icon:hover { background: #e2e8f0; color: var(--text-main); }
+
+        /* --- Dashboard Layout --- */
+        #dashboard-app { display: flex; width: 100%; height: 100%; }
+
+        /* Sidebar */
+        aside {
+            width: var(--sidebar-width); background: var(--bg-card); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; padding: 1.5rem;
+        }
+        .brand { font-size: 1.25rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2rem; }
+        .nav-menu { list-style: none; flex: 1; }
+        .nav-item { margin-bottom: 0.5rem; }
+        .nav-link {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+            color: var(--text-muted); text-decoration: none; border-radius: 8px; font-weight: 500; transition: all 0.2s;
+        }
+        .nav-link:hover, .nav-link.active { background-color: #eef2ff; color: var(--primary); }
+        .user-profile { padding-top: 1rem; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 0.75rem; }
+        .avatar { width: 40px; height: 40px; background: var(--primary); color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; }
+
+        /* Main Content */
+        main { flex: 1; padding: 2rem; overflow-y: auto; }
+        
+        .header-title { margin-bottom: 2rem; }
+        .header-title h1 { font-size: 1.5rem; font-weight: 700; }
+        .header-title p { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* Cards de Resumo */
+        .summary-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;
+        }
+        .card { background: var(--bg-card); padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+        .card-icon { padding: 0.75rem; border-radius: 8px; font-size: 1.25rem; }
+        .icon-green { background: #d1fae5; color: var(--success); }
+        .icon-red { background: #fee2e2; color: var(--danger); }
+        .icon-blue { background: #e0e7ff; color: var(--primary); }
+        
+        .card-value { font-size: 1.75rem; font-weight: 700; color: var(--text-main); }
+        .card-label { color: var(--text-muted); font-size: 0.875rem; font-weight: 500; }
+
+        /* Área de Transações */
+        .transactions-container {
+            background: var(--bg-card); border-radius: var(--radius); box-shadow: var(--shadow);
+            border: 1px solid var(--border); overflow: hidden;
+        }
+        .trans-header { padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .btn-add { background: var(--primary); color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 6px; cursor: pointer; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; }
+        .btn-add:hover { background: var(--primary-hover); }
+
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 1rem 1.5rem; background: #f8fafc; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        td { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); color: var(--text-main); font-size: 0.9rem; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8fafc; }
+        
+        .status-badge { padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.75rem; font-weight: 600; }
+        .status-income { background: #d1fae5; color: var(--success); }
+        .status-expense { background: #fee2e2; color: var(--danger); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(2px);
+            display: flex; justify-content: center; align-items: center; z-index: 2000;
+            opacity: 0; visibility: hidden; transition: all 0.3s;
+        }
+        .modal-overlay.open { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: white; width: 100%; max-width: 500px; padding: 2rem;
+            border-radius: var(--radius); transform: translateY(20px); transition: all 0.3s;
+        }
+        .modal-overlay.open .modal-content { transform: translateY(0); }
+        .modal-header { display: flex; justify-content: space-between; margin-bottom: 1.5rem; }
+        .modal-title { font-size: 1.25rem; font-weight: 700; }
+
+        /* Toast Notification */
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 3000; display: flex; flex-direction: column; gap: 10px; }
+        .toast {
+            background: white; padding: 1rem 1.5rem; border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary); display: flex; align-items: center; gap: 10px;
+            animation: slideIn 0.3s ease forwards; min-width: 300px;
+        }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            aside { display: none; } /* Em mobile real, viraria um menu hambúrguer */
+            .summary-grid { grid-template-columns: 1fr; }
+            #dashboard-app { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="ph ph-wallet"></i>
+                <h2>FinControl Pro</h2>
+                <p style="color: var(--text-muted);">Acesse sua conta para continuar</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <label>Email ou Usuário</label>
+                    <input type="text" id="login-user" class="input-field" placeholder="admin" value="admin">
+                </div>
+                <div class="input-group">
+                    <label>Senha</label>
+                    <input type="password" id="login-pass" class="input-field" placeholder="1234" value="1234">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    Entrar no Sistema <i class="ph ph-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- APP DASHBOARD -->
+    <div id="dashboard-app" class="hidden">
+        <!-- Sidebar -->
+        <aside>
+            <div class="brand">
+                <i class="ph ph-chart-pie-slice"></i> FinControl
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active">
+                        <i class="ph ph-squares-four"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="ph ph-receipt"></i> Extrato
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="ph ph-gear"></i> Configurações
+                    </a>
+                </li>
+            </ul>
+            <div class="user-profile">
+                <div class="avatar">AD</div>
+                <div>
+                    <div style="font-weight: 600; font-size: 0.9rem;">Admin User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">admin@fincontrol.com</div>
+                </div>
+                <button onclick="logout()" class="btn-icon" style="margin-left: auto;" title="Sair">
+                    <i class="ph ph-sign-out"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main>
+            <div class="header-title">
+                <h1>Visão Geral</h1>
+                <p id="current-date">Carregando data...</p>
+            </div>
+
+            <!-- Cards de Resumo -->
+            <div class="summary-grid">
+                <!-- Entradas -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-label">Receitas</div>
+                            <div class="card-value text-success" id="income-display">R$ 0,00</div>
+                        </div>
+                        <div class="card-icon icon-green"><i class="ph ph-arrow-up-right"></i></div>
+                    </div>
+                </div>
+                <!-- Saídas -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-label">Despesas</div>
+                            <div class="card-value text-danger" id="expense-display">R$ 0,00</div>
+                        </div>
+                        <div class="card-icon icon-red"><i class="ph ph-arrow-down-right"></i></div>
+                    </div>
+                </div>
+                <!-- Total -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-label">Saldo Total</div>
+                            <div class="card-value" id="total-display">R$ 0,00</div>
+                        </div>
+                        <div class="card-icon icon-blue"><i class="ph ph-currency-circle-dollar"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabela de Transações -->
+            <div class="transactions-container">
+                <div class="trans-header">
+                    <h3 style="font-size: 1.1rem;">Últimas Transações</h3>
+                    <button class="btn-add" onclick="openModal()">
+                        <i class="ph ph-plus"></i> Nova Transação
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>Data</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th style="text-align: right;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaction-table-body">
+                            <!-- JS preenche aqui -->
+                        </tbody>
+                    </table>
+                    <div id="empty-state" class="hidden" style="padding: 3rem; text-align: center; color: var(--text-muted);">
+                        <i class="ph ph-folder-open" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                        <p>Nenhuma transação registrada ainda.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL DE NOVA TRANSAÇÃO -->
+    <div class="modal-overlay" id="transaction-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Nova Transação</div>
+                <button onclick="closeModal()" class="btn-icon" style="width: auto; padding: 0.25rem;"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="transaction-form">
+                <div class="input-group">
+                    <label>Descrição</label>
+                    <input type="text" id="trans-desc" class="input-field" placeholder="Ex: Aluguel, Salário..." required>
+                </div>
+                <div class="input-group">
+                    <label>Valor (R$)</label>
+                    <input type="text" id="trans-amount" class="input-field" placeholder="0,00" required>
+                    <small style="color: var(--text-muted); font-size: 0.75rem;">Use sinal de menos (-) para despesas.</small>
+                </div>
+                <div class="input-group">
+                    <label>Data</label>
+                    <input type="date" id="trans-date" class="input-field" required>
+                </div>
+                <div class="input-group">
+                    <label>Tipo</label>
+                    <select id="trans-type" class="input-field" style="cursor: pointer;">
+                        <option value="income">Entrada (Receita)</option>
+                        <option value="expense">Saída (Despesa)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Salvar Transação</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        // --- CONFIGURAÇÃO E ESTADO ---
+        const App = {
+            data: [],
+            sessionKey: 'fincontrol_session',
+            dataKey: 'fincontrol_data',
+            
+            init() {
+                this.checkSession();
+                this.loadData();
+                this.setupDate();
+                this.setupEventListeners();
+            },
+
+            // --- AUTENTICAÇÃO ---
+            checkSession() {
+                const isLoggedIn = localStorage.getItem(this.sessionKey);
+                if (isLoggedIn === 'true') {
+                    document.getElementById('login-screen').classList.add('hidden');
+                    document.getElementById('dashboard-app').classList.remove('hidden');
+                }
+            },
+
+            login(user, pass) {
+                // Simulação de login (em produção, seria uma API)
+                if (user === 'admin' && pass === '1234') {
+                    localStorage.setItem(this.sessionKey, 'true');
+                    this.showToast('Login realizado com sucesso!', 'success');
+                    setTimeout(() => {
+                        document.getElementById('login-screen').classList.add('hidden');
+                        document.getElementById('dashboard-app').classList.remove('hidden');
+                    }, 800);
+                } else {
+                    this.showToast('Credenciais inválidas.', 'error');
+                }
+            },
+
+            logout() {
+                localStorage.removeItem(this.sessionKey);
+                location.reload();
+            },
+
+            // --- DADOS E STORAGE ---
+            loadData() {
+                const stored = localStorage.getItem(this.dataKey);
+                if (stored) {
+                    try {
+                        this.data = JSON.parse(stored);
+                    } catch (e) {
+                        console.error("Erro ao ler dados", e);
+                        this.data = [];
+                    }
+                }
+                this.updateDOM();
+            },
+
+            saveData() {
+                localStorage.setItem(this.dataKey, JSON.stringify(this.data));
+                this.updateDOM();
+            },
+
+            // --- UI UPDATES ---
+            setupDate() {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                document.getElementById('current-date').innerText = now.toLocaleDateString('pt-BR', options);
+                
+                // Setar data de hoje no input do modal
+                document.getElementById('trans-date').valueAsDate = new Date();
+            },
+
+            updateDOM() {
+                const tbody = document.getElementById('transaction-table-body');
+                tbody.innerHTML = '';
+                
+                let income = 0;
+                let expense = 0;
+
+                // Ordenar por data (mais recente primeiro)
+                const sortedData = [...this.data].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                if (this.data.length === 0) {
+                    document.getElementById('empty-state').classList.remove('hidden');
+                } else {
+                    document.getElementById('empty-state').classList.add('hidden');
+                }
+
+                sortedData.forEach((item, index) => {
+                    const amount = parseFloat(item.amount);
+                    if (amount > 0) income += amount;
+                    else expense += Math.abs(amount);
+
+                    const tr = document.createElement('tr');
+                    const isIncome = amount > 0;
+                    
+                    tr.innerHTML = `
+                        <td>
+                            <div style="font-weight: 500;">${item.description}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">ID: #${index + 1000}</div>
+                        </td>
+                        <td>${new Date(item.date).toLocaleDateString('pt-BR')}</td>
+                        <td>
+                            <span class="status-badge ${isIncome ? 'status-income' : 'status-expense'}">
+                                ${isIncome ? 'Entrada' : 'Saída'}
+                            </span>
+                        </td>
+                        <td style="font-weight: 600; color: ${isIncome ? 'var(--success)' : 'var(--danger)'}">
+                            ${this.formatCurrency(amount)}
+                        </td>
+                        <td style="text-align: right;">
+                            <button onclick="App.deleteTransaction(${index})" class="btn-icon" title="Excluir">
+                                <i class="ph ph-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Atualizar Cards
+                document.getElementById('income-display').innerText = this.formatCurrency(income);
+                document.getElementById('expense-display').innerText = this.formatCurrency(expense);
+                
+                const total = income - expense;
+                const totalEl = document.getElementById('total-display');
+                totalEl.innerText = this.formatCurrency(total);
+                totalEl.style.color = total >= 0 ? 'var(--text-main)' : 'var(--danger)';
+            },
+
+            formatCurrency(value) {
+                return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            },
+
+            // --- AÇÕES ---
+            addTransaction(e) {
+                e.preventDefault();
+                
+                const desc = document.getElementById('trans-desc').value;
+                let amountStr = document.getElementById('trans-amount').value.replace(/\D/g, ""); // Remove não números
+                const amount = parseFloat(amountStr) / 100; // Converte centavos
+                const date = document.getElementById('trans-date').value;
+                const type = document.getElementById('trans-type').value;
+
+                // Ajusta sinal baseado no select se o usuário não digitou
+                let finalAmount = type === 'expense' ? -Math.abs(amount) : Math.abs(amount);
+
+                this.data.push({
+                    description: desc,
+                    amount: finalAmount,
+                    date: date,
+                    type: type
+                });
+
+                this.saveData();
+                this.closeModal();
+                document.getElementById('transaction-form').reset();
+                this.setupDate(); // Reseta data para hoje
+                this.showToast('Transação adicionada com sucesso!', 'success');
+            },
+
+            deleteTransaction(index) {
+                if(confirm('Tem certeza que deseja excluir este registro?')) {
+                    this.data.splice(index, 1);
+                    this.saveData();
+                    this.showToast('Transação removida.', 'success');
+                }
+            },
+
+            // --- UTILITÁRIOS DE UI ---
+            setupEventListeners() {
+                // Login
+                document.getElementById('login-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const u = document.getElementById('login-user').value;
+                    const p = document.getElementById('login-pass').value;
+                    this.login(u, p);
+                });
+
+                // Modal
+                document.getElementById('transaction-form').addEventListener('submit', (e) => this.addTransaction(e));
+
+                // Máscara de Moeda no Input
+                document.getElementById('trans-amount').addEventListener('input', (e) => {
+                    let value = e.target.value.replace(/\D/g, "");
+                    value = (Number(value) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    e.target.value = value;
+                });
+            },
+
+            openModal() {
+                document.getElementById('transaction-modal').classList.add('open');
+                document.getElementById('trans-desc').focus();
+            },
+
+            closeModal() {
+                document.getElementById('transaction-modal').classList.remove('open');
+            },
+
+            showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                
+                const icon = type === 'success' ? '<i class="ph ph-check-circle" style="color: var(--success); font-size: 1.2rem;"></i>' 
+                                               : '<i class="ph ph-warning-circle" style="color: var(--danger); font-size: 1.2rem;"></i>';
+
+                toast.innerHTML = `${icon} <span>${message}</span>`;
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+        };
+
+        // Inicializar App
+        App.init();
+
+    </script>
+</body>
+</html>
